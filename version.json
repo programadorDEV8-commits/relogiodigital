@@ -1,7 +1,7 @@
 {
-  "version": "5.6.5",
-  "version": "5.6.5",
+  "version": "5.7.0",
+  "version": "5.7.0",
   "name": "ChronoOS",
   "download": "https://programadordev8-commits.github.io/relogiodigital/",
-  "releaseNotes": "Atualização de melhorias e correçoes"
+  "releaseNotes": "Barra de progresso animada, melhoria na verificação de versão e otimizações gerais."
 }

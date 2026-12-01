@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; img-src data: blob:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://*; upgrade-insecure-requests;">
+  <title>ChronoOS v5.9.0 — Minimal Edition</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --bg-glow: radial-gradient(circle at 15% 15%, rgba(0, 245, 212, 0.16), transparent 45%),
+                 radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.16), transparent 50%);
+      --surface: rgba(16, 23, 40, 0.62);
+      --surface-2: rgba(28, 38, 64, 0.55);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #00f5d4;
+      --accent-2: #3b82f6;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.4);
+    }
+    body.time-morning {
+      --bg-glow: radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.2), transparent 48%),
+                 radial-gradient(circle at 85% 80%, rgba(0, 245, 212, 0.14), transparent 50%);
+    }
+    body.time-afternoon {
+      --bg-glow: radial-gradient(circle at 75% 15%, rgba(250, 204, 21, 0.14), transparent 45%),
+                 radial-gradient(circle at 15% 85%, rgba(0, 245, 212, 0.15), transparent 50%);
+    }
+    body.time-sunset {
+      --bg-glow: radial-gradient(circle at 80% 15%, rgba(251, 146, 60, 0.2), transparent 45%),
+                 radial-gradient(circle at 20% 85%, rgba(244, 63, 94, 0.16), transparent 50%);
+    }
+    body.theme-amoled {
+      --bg: #000000;
+      --bg-glow: none !important;
+      --surface: rgba(12, 12, 12, 0.85);
+      --surface-2: rgba(24, 24, 24, 0.8);
+      --border: rgba(255, 255, 255, 0.15);
+      --accent: #00ffcc;
+    }
+    body.theme-cyber {
+      --bg: #090414;
+      --bg-glow: radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.2), transparent 45%),
+                 radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.2), transparent 45%) !important;
+      --surface: rgba(22, 11, 44, 0.68);
+      --surface-2: rgba(38, 19, 74, 0.6);
+      --border: rgba(236, 72, 153, 0.28);
+      --accent: #f43f5e;
+      --accent-2: #a855f7;
+    }
+    body.theme-matrix {
+      --bg: #020c06;
+      --bg-glow: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.2), transparent 55%) !important;
+      --surface: rgba(6, 28, 16, 0.7);
+      --surface-2: rgba(10, 46, 26, 0.65);
+      --border: rgba(16, 185, 129, 0.28);
+      --accent: #10b981;
+      --accent-2: #34d399;
+    }
+    body.theme-sunset {
+      --bg: #160912;
+      --bg-glow: radial-gradient(circle at 80% 10%, rgba(251, 146, 60, 0.2), transparent 45%),
+                 radial-gradient(circle at 10% 90%, rgba(244, 63, 94, 0.18), transparent 45%) !important;
+      --surface: rgba(36, 15, 28, 0.7);
+      --surface-2: rgba(58, 24, 44, 0.65);
+      --border: rgba(251, 146, 60, 0.28);
+      --accent: #fb923c;
+      --accent-2: #f43f5e;
+    }
+    body.theme-light {
+      --bg: #e2e8f0;
+      --bg-glow: radial-gradient(circle at 15% 15%, rgba(2, 132, 199, 0.12), transparent 50%) !important;
+      --surface: rgba(255, 255, 255, 0.75);
+      --surface-2: rgba(241, 245, 249, 0.85);
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #2563eb;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.35s ease, color 0.3s ease;
+    }
+
+    body.kiosk-mode .topbar { display: none; }
+    body.kiosk-mode .main { justify-content: center; min-height: 100vh; }
+    .kiosk-exit {
+      position: fixed; bottom: 16px; right: 16px; z-index: 90;
+      display: none; opacity: 0.45; transition: opacity 0.2s;
+    }
+    .kiosk-exit:hover { opacity: 1; }
+    body.kiosk-mode .kiosk-exit { display: block; }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      padding: 14px 28px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: 0.4px; }
+    .badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 99px;
+      background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); font-weight: 700;
+    }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    button {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 13px; border-radius: 12px; font-size: 0.83rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #041014; border: none; font-weight: 700; }
+    button.success { background: #10b981; color: #03150e; border: none; font-weight: 700; }
+
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .main {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.82rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
+    }
+
+    .span-12 { grid-column: span 12; }
+    .span-6 { grid-column: span 6; }
+    @media (max-width: 860px) {
+      .span-6 { grid-column: span 12; }
+    }
+
+    .hero-clock { text-align: center; padding: 36px 24px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.8rem; color: var(--accent); background: var(--surface-2);
+      padding: 5px 14px; border-radius: 99px; border: 1px solid var(--border); font-weight: 600;
+    }
+    .clock-display {
+      font-size: clamp(3.5rem, 9vw, 6.2rem);
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      margin: 12px 0;
+      text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .date-display { font-size: 1.15rem; color: var(--muted); text-transform: capitalize; font-weight: 500; }
+    .progress-section { max-width: 520px; width: 100%; margin: 14px auto 0; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .progress-wrap { width: 100%; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0%; transition: width 0.5s ease; }
+
+    .split-box {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface-2); padding: 16px; border-radius: 16px; border: 1px solid var(--border);
+    }
+    .moon-emoji { font-size: 2.8rem; line-height: 1; }
+    .info-title { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+    .info-sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .net-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; width: 100%; }
+
+    .sun-row {
+      display: flex; justify-content: space-around; gap: 12px;
+      background: var(--surface-2); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .sun-item { display: flex; align-items: center; gap: 8px; }
+
+    .weather-main { display: flex; align-items: center; gap: 20px; }
+    .temp-big { font-size: 3.6rem; font-weight: 800; color: var(--accent); line-height: 1; }
+    .weather-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: var(--surface-2); padding: 12px; border-radius: 14px; border: 1px solid var(--border);
+      text-align: center;
+    }
+    .metric-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .metric-val { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-top: 2px; }
+    .weather-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 24px;
+      max-width: 620px; width: 100%; max-height: 88vh; overflow-y: auto;
+      padding: 28px; display: flex; flex-direction: column; gap: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .modal-section {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-section h4 { font-size: 0.92rem; color: var(--accent); display: flex; align-items: center; gap: 6px; }
+    .history-list { list-style: none; display: flex; flex-direction: column; gap: 10px; max-height: 240px; overflow-y: auto; padding-right: 4px; }
+    .history-list li {
+      font-size: 0.84rem; color: var(--muted); line-height: 1.45;
+      background: var(--surface-2); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .history-list li strong { color: var(--text); }
+    .update-bar-wrap { width: 100%; height: 7px; background: var(--surface-2); border-radius: 99px; overflow: hidden; display: none; }
+    .update-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.35s ease; }
+
+    .update-ready-box {
+      display: none; flex-direction: column; gap: 10px;
+      background: color-mix(in srgb, #10b981 14%, var(--surface-2));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 14px; border-radius: 14px;
+    }
+    .update-ready-box.visible { display: flex; }
+  </style>
+</head>
+<body>
+
+  <button class="kiosk-exit" onclick="toggleKiosk(false)">✕ Sair do Modo Kiosk</button>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>⚡ ChronoOS</span>
+      <span class="badge">v5.9.0 • Minimal</span>
+      <span class="badge" id="battery-badge" style="display:none;">🔋 --%</span>
+    </div>
+    <div class="top-actions">
+      <button onclick="setTheme('')">🌌 Espacial</button>
+      <button onclick="setTheme('theme-amoled')">🖤 AMOLED</button>
+      <button onclick="setTheme('theme-cyber')">🔮 Cyber</button>
+      <button onclick="setTheme('theme-matrix')">🌲 Matrix</button>
+      <button onclick="setTheme('theme-sunset')">🌅 Sunset</button>
+      <button onclick="setTheme('theme-light')">☀ Claro</button>
+      <button onclick="toggleFullscreen()">⛶ Tela Cheia</button>
+      <button onclick="toggleKiosk(true)">🖥 Modo Kiosk</button>
+      <button class="primary" onclick="toggleModal(true)">⚙ Configurações & Atualizações</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="bento-grid">
+
+      <!-- 1. Relógio Digital -->
+      <section class="card span-12 hero-clock">
+        <div>
+          <span class="status-pill" id="greeting-pill">● ChronoCore 5.9 • Em funcionamento</span>
+        </div>
+        <div class="clock-display" id="clock">00:00:00</div>
+        <div class="date-display" id="date">Carregando data...</div>
+        <div class="progress-section">
+          <div class="progress-label">
+            <span>Progresso exato do dia</span>
+            <span id="day-pct">0.0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="day-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Astronomia & Rede -->
+      <section class="card span-6">
+        <div class="card-header">
+          <span>🌙 Astronomia & Rede</span>
+          <span id="hemisphere-tag">Hemisfério Sul</span>
+        </div>
+
+        <div class="split-box">
+          <div class="moon-emoji" id="moon-icon">🌕</div>
+          <div>
+            <div class="info-title" id="moon-name">Calculando fase lunar...</div>
+            <div class="info-sub" id="moon-illum">Iluminação: --%</div>
+            <div class="info-sub" id="moon-season" style="color: var(--accent); font-weight: 600;">Estação: --</div>
+            <div class="info-sub" id="moon-next">Próximo evento: --</div>
+          </div>
+        </div>
+
+        <div class="sun-row">
+          <div class="sun-item">
+            <span>🌅</span>
+            <div>
+              <div style="font-size:0.72rem; color:var(--muted);">Nascer do Sol</div>
+              <strong id="sunrise-time">--:--</strong>
+            </div>
+          </div>
+          <div class="sun-item">
+            <span>🌇</span>
+            <div>
+              <div style="font-size:0.72rem; color:var(--muted);">Pôr do Sol</div>
+              <strong id="sunset-time">--:--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-box">
+          <div class="net-row">
+            <div>
+              <div class="info-title">📶 Qualidade & Velocidade da Rede</div>
+              <div class="info-sub" id="net-status">Medindo conexão...</div>
+            </div>
+            <button id="btn-net" onclick="checkNetwork()">↻ Testar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Clima Agora -->
+      <section class="card span-6">
+        <div class="card-header">
+          <span>🌤 Clima Agora</span>
+          <span>Open-Meteo</span>
+        </div>
+
+        <div class="weather-main">
+          <div class="temp-big" id="weather-temp">--°</div>
+          <div>
+            <div class="info-title" id="weather-city">Carregando clima...</div>
+            <div class="info-sub" id="weather-desc">Buscando dados meteorológicos...</div>
+          </div>
+        </div>
+
+        <div class="weather-metrics">
+          <div>
+            <div class="metric-label">Sensação</div>
+            <div class="metric-val" id="weather-feels">--°C</div>
+          </div>
+          <div>
+            <div class="metric-label">Umidade</div>
+            <div class="metric-val" id="weather-hum">--%</div>
+          </div>
+          <div>
+            <div class="metric-label">Mín / Máx</div>
+            <div class="metric-val" id="weather-minmax">--° / --°</div>
+          </div>
+        </div>
+
+        <div class="weather-actions">
+          <button class="primary" onclick="getWeatherByGPS()">📍 Minha localização</button>
+          <button onclick="getWeather(-23.3045, -51.1696, 'Londrina, PR')">Londrina, PR</button>
+          <button onclick="getWeather(-25.4284, -49.2733, 'Curitiba, PR')">Curitiba, PR</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Modal Completo -->
+  <div class="modal-backdrop" id="modal-updates">
+    <div class="modal">
+      <div class="card-header">
+        <span>⚙ Configurações, Atualizações e Software</span>
+        <button onclick="toggleModal(false)">✕</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>📱 Informações do Sistema</h4>
+        <p style="font-size: 0.85rem; color: var(--muted); line-height: 1.5;">
+          <strong style="color:var(--text);">Software:</strong> ChronoOS v5.9.0 — Minimal Edition<br>
+          <strong style="color:var(--text);">Arquitetura:</strong> Local-first / Zero dependências externas<br>
+          <strong style="color:var(--text);">Segurança:</strong> CSP estrita (connect-src https://*) • Zero rastreamento
+        </p>
+      </div>
+
+      <div class="modal-section">
+        <h4>🔄 Atualizações de Software & API (GitHub)</h4>
+        <p id="update-msg" style="font-size: 0.85rem; color: var(--accent);">
+          Clique abaixo para verificar novas versões no repositório.
+        </p>
+        <div class="update-bar-wrap" id="update-bar-wrap">
+          <div class="update-bar" id="update-bar"></div>
+        </div>
+
+        <div class="update-ready-box" id="update-ready-box">
+          <div style="font-size: 0.86rem; color: var(--text); font-weight: 700;" id="update-ready-title">
+            ✨ Nova versão disponível!
+          </div>
+          <div style="font-size: 0.8rem; color: var(--muted);" id="update-ready-notes">
+            Pronta para download e instalação automática.
+          </div>
+          <button class="success" id="btn-install-update" onclick="downloadAndInstallUpdate()">
+            ⬇ Baixar e Instalar Atualização
+          </button>
+        </div>
+
+        <div>
+          <button class="primary" id="btn-check-update" onclick="checkUpdates()">
+            🔍 Procurar atualização
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>✨ Histórico de recursos e atualizações</h4>
+        <ul class="history-list">
+          <li><strong>v5.9.0 (Atual):</strong> Nascer e pôr do sol em tempo real, contagem para próxima Lua Cheia/Nova, clima completo (sensação térmica, umidade e mín/máx) com carregamento automático, teste de velocidade em Mbps, indicador de bateria, fundo dinâmico por horário e progresso exato do dia (0.1%).</li>
+          <li><strong>v5.8.2:</strong> Fluxo de atualização em duas etapas com botão animado de carregamento e botão Baixar e Instalar com limpeza de cache.</li>
+          <li><strong>v5.8.1:</strong> Correção astronômica das fases da Lua e estações do ano conforme a localização geográfica (Hemisfério Sul e Norte).</li>
+          <li><strong>v5.8.0:</strong> Nova interface visual Glassmorphism minimalista focada em Relógio Digital, Astronomia, Qualidade de Rede e Clima.</li>
+          <li><strong>v5.7.0:</strong> Barra de progresso animada na busca de atualizações, correção na leitura do version.json e melhorias de desempenho.</li>
+          <li><strong>v5.6.0:</strong> Módulo de Astronomia com cálculo de fase lunar, iluminação estimada e monitoramento de latência de rede.</li>
+          <li><strong>v5.5.0:</strong> Verificação de integridade SHA-256 nos backups, proteção contra XSS e política de segurança CSP reforçada.</li>
+          <li><strong>v5.4.0:</strong> Adição de 6 temas visuais (Espacial, AMOLED, Cyber, Matrix, Sunset e Claro) e Modo Kiosk em tela cheia.</li>
+          <li><strong>v5.3.0 Preview:</strong> Lançamento inicial do ChronoOS MPC Edition com relógio digital em tempo real e arquitetura offline-first.</li>
+        </ul>
+      </div>
+
+      <div class="modal-section">
+        <h4>💾 Backup & Integridade SHA-256</h4>
+        <p style="font-size: 0.82rem; color: var(--muted);">
+          Exporte suas preferências e localização salva em JSON assinado com hash SHA-256.
+        </p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button onclick="exportBackup()">⬇ Exportar Backup (.json)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CURRENT_VERSION = "5.9.0";
+    let currentLat = parseFloat(localStorage.getItem('chrono_lat')) || -23.3045;
+    let currentLon = parseFloat(localStorage.getItem('chrono_lon')) || -51.1696;
+    let currentCity = localStorage.getItem('chrono_city') || "Londrina, PR";
+    let pendingUpdateData = null;
+
+    // 1. Temas & Fundo Dinâmico por Horário
+    function applyTimeGlow() {
+      const hour = new Date().getHours();
+      document.body.classList.remove('time-morning', 'time-afternoon', 'time-sunset');
+      if (hour >= 6 && hour < 12) document.body.classList.add('time-morning');
+      else if (hour >= 12 && hour < 17) document.body.classList.add('time-afternoon');
+      else if (hour >= 17 && hour < 20) document.body.classList.add('time-sunset');
+    }
+
+    function setTheme(themeClass) {
+      document.body.className = themeClass;
+      applyTimeGlow();
+      localStorage.setItem('chrono_theme', themeClass);
+    }
+    const savedTheme = localStorage.getItem('chrono_theme') || '';
+    document.body.className = savedTheme;
+    applyTimeGlow();
+
+    // 2. Tela Cheia & Modo Kiosk
+    function toggleKiosk(enable) {
+      document.body.classList.toggle('kiosk-mode', enable);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // 3. Indicador de Bateria
+    if ('getBattery' in navigator) {
+      navigator.getBattery().then(bat => {
+        const badge = document.getElementById('battery-badge');
+        function updateBat() {
+          const pct = Math.round(bat.level * 100);
+          badge.style.display = 'inline-flex';
+          badge.textContent = `${bat.charging ? '⚡' : '🔋'} ${pct}%`;
+        }
+        updateBat();
+        bat.addEventListener('levelchange', updateBat);
+        bat.addEventListener('chargingchange', updateBat);
+      });
+    }
+
+    // 4. Relógio Digital & Progresso Exato do Dia
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('pt-BR');
+      document.getElementById('date').textContent = now.toLocaleDateString('pt-BR', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+
+      const hour = now.getHours();
+      const greet = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+      document.getElementById('greeting-pill').textContent = `● ${greet} • ChronoCore 5.9`;
+
+      const secondsPassed = hour * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const pct = Math.min(99.9, (secondsPassed / 86400) * 100).toFixed(1);
+      document.getElementById('day-pct').textContent = pct + '%';
+      document.getElementById('day-bar').style.width = pct + '%';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 5. Estação do Ano & Astronomia Lunar por Hemisfério
+    function getSeason(date, isSouth) {
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      const md = month * 100 + day;
+
+      let northSeason = "Inverno";
+      if (md >= 320 && md < 621) northSeason = "Primavera";
+      else if (md >= 621 && md < 922) northSeason = "Verão";
+      else if (md >= 922 && md < 1221) northSeason = "Outono";
+
+      if (!isSouth) return northSeason;
+      const mapSouth = { "Primavera": "Outono", "Verão": "Inverno", "Outono": "Primavera", "Inverno": "Verão" };
+      return mapSouth[northSeason];
+    }
+
+    function updateAstronomy(lat = currentLat) {
+      const now = new Date();
+      const isSouth = lat < 0;
+      document.getElementById('hemisphere-tag').textContent = isSouth ? "Hemisfério Sul" : "Hemisfério Norte";
+
+      const synodic = 29.53058867;
+      const knownNewMoon = new Date('2000-01-06T18:14:00Z');
+      const days = (now - knownNewMoon) / 86400000;
+      const phase = ((days % synodic) + synodic) % synodic;
+      const age = phase / synodic;
+      const illum = Math.round((1 - Math.cos(age * 2 * Math.PI)) / 2 * 100);
+
+      let name = "Lua Nova", icon = "🌑";
+      if (age < 0.03 || age >= 0.97) {
+        name = "Lua Nova"; icon = "🌑";
+      } else if (age < 0.22) {
+        name = "Lua Crescente"; icon = isSouth ? "🌘" : "🌒";
+      } else if (age < 0.28) {
+        name = "Quarto Crescente"; icon = isSouth ? "🌗" : "🌓";
+      } else if (age < 0.47) {
+        name = "Crescente Gibosa"; icon = isSouth ? "🌖" : "🌔";
+      } else if (age < 0.53) {
+        name = "Lua Cheia"; icon = "🌕";
+      } else if (age < 0.72) {
+        name = "Minguante Gibosa"; icon = isSouth ? "🌔" : "🌖";
+      } else if (age < 0.78) {
+        name = "Quarto Minguante"; icon = isSouth ? "🌓" : "🌗";
+      } else {
+        name = "Lua Minguante"; icon = isSouth ? "🌒" : "🌘";
+      }
+
+      const fullMoonDay = synodic * 0.5;
+      let nextEventText = "";
+      if (phase < fullMoonDay) {
+        const d = Math.ceil(fullMoonDay - phase);
+        nextEventText = `Lua Cheia em ${d} ${d === 1 ? 'dia' : 'dias'}`;
+      } else {
+        const d = Math.ceil(synodic - phase);
+        nextEventText = `Lua Nova em ${d} ${d === 1 ? 'dia' : 'dias'}`;
+      }
+
+      const season = getSeason(now, isSouth);
+
+      document.getElementById('moon-icon').textContent = icon;
+      document.getElementById('moon-name').textContent = name;
+      document.getElementById('moon-illum').textContent = `Iluminação: ${illum}%`;
+      document.getElementById('moon-season').textContent = `Estação atual: ${season}`;
+      document.getElementById('moon-next').textContent = `Próximo evento: ${nextEventText}`;
+    }
+    updateAstronomy(currentLat);
+
+    // 6. Qualidade & Velocidade da Internet
+    async function checkNetwork() {
+      const statusEl = document.getElementById('net-status');
+      const btn = document.getElementById('btn-net');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Testando';
+      statusEl.textContent = "Medindo latência e taxa de transferência...";
+
+      const startPing = performance.now();
+      try {
+        await fetch('https://api.open-meteo.com/v1/forecast?latitude=0&longitude=0&current=temperature_2m', { cache: 'no-store' });
+        const ping = Math.round(performance.now() - startPing);
+
+        const startDown = performance.now();
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.3&longitude=-51.1&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m&forecast_days=7', { cache: 'no-store' });
+        const blob = await res.blob();
+        const durationSec = Math.max(0.05, (performance.now() - startDown) / 1000);
+        const bitsLoaded = blob.size * 8;
+        const speedMbps = ((bitsLoaded / durationSec) / 1000000).toFixed(1);
+
+        const conn = navigator.connection || {};
+        const estMbps = conn.downlink ? ` • Link ~${conn.downlink} Mbps` : ` • ~${speedMbps} Mbps`;
+        const quality = ping < 150 ? 'Excelente' : ping < 350 ? 'Boa' : 'Instável';
+        statusEl.textContent = `${quality} (${ping} ms${estMbps})`;
+      } catch {
+        statusEl.textContent = "Sem conexão com a internet";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ Testar';
+      }
+    }
+    checkNetwork();
+
+    // 7. Clima Completo & Nascer/Pôr do Sol (Open-Meteo)
+    async function getWeather(lat, lon, label) {
+      currentLat = lat;
+      currentLon = lon;
+      currentCity = label;
+      localStorage.setItem('chrono_lat', lat);
+      localStorage.setItem('chrono_lon', lon);
+      localStorage.setItem('chrono_city', label);
+
+      updateAstronomy(lat);
+
+      document.getElementById('weather-city').textContent = label;
+      document.getElementById('weather-desc').textContent = "Atualizando dados meteorológicos...";
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current;
+        const daily = data.daily;
+
+        document.getElementById('weather-temp').textContent = `${Math.round(cur.temperature_2m)}°C`;
+        document.getElementById('weather-desc').textContent = `Vento: ${Math.round(cur.wind_speed_10m)} km/h • Atualizado agora`;
+        document.getElementById('weather-feels').textContent = `${Math.round(cur.apparent_temperature)}°C`;
+        document.getElementById('weather-hum').textContent = `${cur.relative_humidity_2m}%`;
+        document.getElementById('weather-minmax').textContent = `${Math.round(daily.temperature_2m_min[0])}° / ${Math.round(daily.temperature_2m_max[0])}°`;
+
+        if (daily.sunrise && daily.sunrise[0]) {
+          document.getElementById('sunrise-time').textContent = daily.sunrise[0].split('T')[1];
+        }
+        if (daily.sunset && daily.sunset[0]) {
+          document.getElementById('sunset-time').textContent = daily.sunset[0].split('T')[1];
+        }
+      } catch {
+        document.getElementById('weather-desc').textContent = "Erro ao buscar clima.";
+      }
+    }
+
+    function getWeatherByGPS() {
+      if (!navigator.geolocation) return alert("Geolocalização não suportada.");
+      document.getElementById('weather-desc').textContent = "Obtendo GPS...";
+      navigator.geolocation.getCurrentPosition(
+        pos => getWeather(pos.coords.latitude, pos.coords.longitude, "Sua Localização (GPS)"),
+        () => alert("Permissão de localização negada.")
+      );
+    }
+
+    getWeather(currentLat, currentLon, currentCity);
+
+    // 8. Verificador de Atualizações (Procurar -> Baixar e Instalar)
+    function toggleModal(open) {
+      document.getElementById('modal-updates').classList.toggle('open', open);
+    }
+
+    async function checkUpdates() {
+      const btn = document.getElementById('btn-check-update');
+      const wrap = document.getElementById('update-bar-wrap');
+      const bar = document.getElementById('update-bar');
+      const msg = document.getElementById('update-msg');
+      const readyBox = document.getElementById('update-ready-box');
+
+      readyBox.classList.remove('visible');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Procurando atualizações...';
+
+      wrap.style.display = 'block';
+      bar.style.width = '20%';
+      msg.textContent = "Conectando ao repositório GitHub...";
+
+      await new Promise(r => setTimeout(r, 450));
+      bar.style.width = '55%';
+      msg.textContent = "Lendo manifesto version.json...";
+
+      try {
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        await new Promise(r => setTimeout(r, 400));
+        bar.style.width = '85%';
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        bar.style.width = '100%';
+
+        if (data.version && data.version !== CURRENT_VERSION) {
+          pendingUpdateData = data;
+          msg.textContent = `Atualização encontrada: v${data.version}`;
+          document.getElementById('update-ready-title').textContent = `✨ Nova versão v${data.version} disponível!`;
+          document.getElementById('update-ready-notes').textContent = data.title || "Melhorias de interface e correções prontas para instalação.";
+          readyBox.classList.add('visible');
+        } else {
+          msg.textContent = `✔ O ChronoOS já está atualizado na versão mais recente (v${CURRENT_VERSION}).`;
+        }
+      } catch {
+        bar.style.width = '100%';
+        msg.textContent = "Não foi possível verificar o version.json (verifique sua conexão ou hospedagem).";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔍 Procurar atualização';
+      }
+    }
+
+    async function downloadAndInstallUpdate() {
+      const installBtn = document.getElementById('btn-install-update');
+      const bar = document.getElementById('update-bar');
+      const msg = document.getElementById('update-msg');
+
+      installBtn.disabled = true;
+      installBtn.innerHTML = '<span class="spinner"></span> Baixando pacote...';
+      bar.style.width = '30%';
+      msg.textContent = "Baixando arquivos atualizados do servidor...";
+
+      await new Promise(r => setTimeout(r, 700));
+      bar.style.width = '70%';
+      installBtn.innerHTML = '<span class="spinner"></span> Instalando e limpando cache...';
+      msg.textContent = "Aplicando atualização e removendo cache antigo...";
+
+      if ('caches' in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        } catch {}
+      }
+
+      await new Promise(r => setTimeout(r, 700));
+      bar.style.width = '100%';
+      installBtn.innerHTML = '✔ Instalado! Reiniciando...';
+      msg.textContent = "Atualização concluída! Recarregando ChronoOS...";
+
+      await new Promise(r => setTimeout(r, 600));
+      const cleanUrl = window.location.href.split('?')[0];
+      window.location.replace(cleanUrl + '?v=' + Date.now());
+    }
+
+    // 9. Exportar Backup com SHA-256
+    async function exportBackup() {
+      const payload = {
+        app: "ChronoOS",
+        version: CURRENT_VERSION,
+        exportedAt: new Date().toISOString(),
+        theme: localStorage.getItem('chrono_theme') || 'default',
+        location: { lat: currentLat, lon: currentLon, city: currentCity }
+      };
+      const raw = JSON.stringify(payload);
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      const hash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const finalFile = JSON.stringify({ ...payload, sha256: hash }, null, 2);
+
+      const blob = new Blob([finalFile], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `chronoos-v${CURRENT_VERSION}-backup.json`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

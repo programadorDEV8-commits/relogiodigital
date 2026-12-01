@@ -1,0 +1,25 @@
+{
+  "version": "5.8.0",
+  "date": "2026-12-01",
+  "title": "Interface Glassmorphism & Edição Minimalista",
+  "history": [
+    {
+      "version": "5.8.0",
+      "date": "2026-12-01",
+      "notes": "Nova interface visual Glassmorphism com vidro fosco, cartões centralizados e foco nos módulos essenciais (Relógio Digital, Astronomia, Internet e Clima)."
+    },
+    {
+      "version": "5.7.0",
+      "date": "2026-11-23",
+      "notes": "Barra de progresso animada na busca de atualizações, correção no version.json e melhorias de desempenho."
+    },
+    {
+      "version": "5.3.1 Patch",
+      "notes": "Correções na leitura do clima, cálculo lunar e verificação de versão."
+    },
+    {
+      "version": "5.3.0 Preview",
+      "notes": "Fases da Lua e indicador estimado de conexão."
+    }
+  ]
+}

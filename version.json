@@ -1,0 +1,16 @@
+{
+  "version": "5.9.0",
+  "date": "2026-12-01",
+  "title": "Nascer/Pôr do Sol, Clima Completo, Velocidade Real e Bateria",
+  "history": [
+    "v5.9.0: Nascer e pôr do sol em tempo real, contagem para próxima Lua Cheia/Nova, clima completo (sensação térmica, umidade e mín/máx) com carregamento automático, teste de velocidade em Mbps, indicador de bateria, fundo dinâmico por horário e progresso exato do dia (0.1%).",
+    "v5.8.2: Fluxo de atualização em duas etapas com botão animado de carregamento e botão Baixar e Instalar com limpeza de cache.",
+    "v5.8.1: Correção astronômica das fases da Lua e estações do ano conforme a localização geográfica (Hemisfério Sul e Norte).",
+    "v5.8.0: Nova interface visual Glassmorphism minimalista focada em Relógio Digital, Astronomia, Qualidade de Rede e Clima.",
+    "v5.7.0: Barra de progresso animada na busca de atualizações, correção na leitura do version.json e melhorias de desempenho.",
+    "v5.6.0: Módulo de Astronomia com cálculo de fase lunar, iluminação estimada e monitoramento de latência de rede.",
+    "v5.5.0: Verificação de integridade SHA-256 nos backups, proteção contra XSS e política de segurança CSP reforçada.",
+    "v5.4.0: Adição de 6 temas visuais (Espacial, AMOLED, Cyber, Matrix, Sunset e Claro) e Modo Kiosk em tela cheia.",
+    "v5.3.0 Preview: Lançamento inicial do ChronoOS MPC Edition com relógio digital em tempo real e arquitetura offline-first."
+  ]
+}

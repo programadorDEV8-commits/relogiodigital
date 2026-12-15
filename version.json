@@ -1,0 +1,12 @@
+{
+  "software": "ChronoOS",
+  "version": "6.0.0",
+  "releaseDate": "2026-12-06",
+  "channel": "stable",
+  "changelog": [
+    "Reforço completo na segurança contra scripts externos e validação criptográfica nos backups",
+    "Cálculos lunares, orientação visual da Lua e estações astronômicas ajustados conforme as coordenadas geográficas exatas da cidade selecionada",
+    "Maior fluidez na atualização do relógio e economia de energia em segundo plano",
+    "Respostas mais rápidas e confiáveis nos dados de clima e velocidade de rede"
+  ]
+}

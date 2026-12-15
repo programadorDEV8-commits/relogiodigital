@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="espacial">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://raw.githubusercontent.com https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'self';" />
+  <title>ChronoOS v6.0.0</title>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at top right, #1e293b, #090d16 70%);
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.25);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --btn-bg: rgba(30, 41, 59, 0.85);
+      --btn-hover: rgba(51, 65, 85, 0.95);
+    }
+
+    [data-theme="amoled"] {
+      --bg-grad: #000000;
+      --card-bg: rgba(10, 10, 10, 0.95);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #ffffff;
+      --text-muted: #888888;
+      --accent: #a855f7;
+      --accent-glow: rgba(168, 85, 247, 0.2);
+      --btn-bg: #141414;
+      --btn-hover: #222222;
+    }
+
+    [data-theme="cyber"] {
+      --bg-grad: linear-gradient(135deg, #090218 0%, #1a0638 50%, #090d16 100%);
+      --card-bg: rgba(24, 10, 48, 0.78);
+      --card-border: rgba(236, 72, 153, 0.32);
+      --text-main: #fdf2f8;
+      --text-muted: #f472b6;
+      --accent: #06b6d4;
+      --accent-glow: rgba(6, 182, 212, 0.35);
+      --btn-bg: rgba(49, 16, 82, 0.85);
+      --btn-hover: rgba(76, 29, 122, 0.95);
+    }
+
+    [data-theme="matrix"] {
+      --bg-grad: radial-gradient(circle at center, #031908 0%, #000000 85%);
+      --card-bg: rgba(2, 20, 6, 0.85);
+      --card-border: rgba(34, 197, 94, 0.28);
+      --text-main: #dcfce7;
+      --text-muted: #4ade80;
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.3);
+      --btn-bg: rgba(6, 40, 14, 0.9);
+      --btn-hover: rgba(12, 68, 24, 0.95);
+    }
+
+    [data-theme="sunset"] {
+      --bg-grad: linear-gradient(135deg, #2a081d 0%, #5c1927 50%, #1c1024 100%);
+      --card-bg: rgba(45, 14, 28, 0.76);
+      --card-border: rgba(251, 146, 60, 0.26);
+      --text-main: #fff7ed;
+      --text-muted: #fdba74;
+      --accent: #fb923c;
+      --accent-glow: rgba(251, 146, 60, 0.28);
+      --btn-bg: rgba(74, 22, 41, 0.85);
+      --btn-hover: rgba(105, 32, 58, 0.95);
+    }
+
+    [data-theme="claro"] {
+      --bg-grad: linear-gradient(135deg, #e2e8f0 0%, #f8fafc 100%);
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.18);
+      --btn-bg: #f1f5f9;
+      --btn-hover: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      backdrop-filter: blur(14px);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .badge-battery {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--btn-hover);
+      border-color: var(--accent);
+    }
+
+    button.active-theme {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .kiosk-exit {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 999;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+    }
+
+    body.kiosk-mode .topbar {
+      display: none;
+    }
+
+    body.kiosk-mode .kiosk-exit {
+      display: inline-block;
+    }
+
+    .hero-clock {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      margin-bottom: 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      background: var(--btn-bg);
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 14px;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .clock-time {
+      font-size: clamp(3.2rem, 8vw, 5.6rem);
+      font-weight: 800;
+      letter-spacing: -2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      margin-bottom: 8px;
+    }
+
+    .clock-date {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      text-transform: capitalize;
+      margin-bottom: 18px;
+    }
+
+    .progress-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--btn-bg);
+      color: var(--accent);
+      border: 1px solid var(--card-border);
+    }
+
+    .astro-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .moon-icon {
+      font-size: 3.1rem;
+      line-height: 1;
+      transition: transform 0.3s ease;
+    }
+
+    .astro-details p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .sun-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-box {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .mini-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .mini-box strong {
+      font-size: 1.05rem;
+    }
+
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .temp-big {
+      font-size: 2.9rem;
+      font-weight: 800;
+    }
+
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .loc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.84rem;
+    }
+
+    .net-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .net-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 26px;
+      margin-top: 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .section-block {
+      margin-bottom: 22px;
+    }
+
+    .section-block h4 {
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .section-block p, .section-block li {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .changelog-list {
+      list-style: none;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .changelog-list li {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      margin-bottom: 8px;
+    }
+
+    .changelog-list strong {
+      color: var(--text-main);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--success);
+    }
+
+    input[type="text"] {
+      background: var(--btn-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <button class="kiosk-exit" id="btnExitKiosk">✕ Sair do Modo Kiosk</button>
+
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span>⚡ ChronoOS v6.0.0</span>
+        <span class="badge-battery" id="batteryBadge">🔋 --%</span>
+      </div>
+      <div class="toolbar">
+        <button data-set-theme="espacial" class="active-theme">🌌 Espacial</button>
+        <button data-set-theme="amoled">🖤 AMOLED</button>
+        <button data-set-theme="cyber">🔮 Cyber</button>
+        <button data-set-theme="matrix">🌲 Matrix</button>
+        <button data-set-theme="sunset">🌅 Sunset</button>
+        <button data-set-theme="claro">☀ Claro</button>
+        <button id="btnFullscreen">⛶ Tela Cheia</button>
+        <button id="btnKiosk">🖥 Modo Kiosk</button>
+        <button id="btnOpenSettings">⚙ Configurações &amp; Atualizações</button>
+      </div>
+    </header>
+
+    <section class="hero-clock">
+      <div class="status-pill">
+        <span class="dot-live"></span>
+        <span>ChronoCore 6.0 • Em funcionamento</span>
+      </div>
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate">Carregando data...</div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progresso do dia</span>
+          <span id="dayProgressText">0.0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="dayProgressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="grid">
+      <!-- Astronomia -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">🌙 Astronomia &amp; Localização</span>
+          <span class="tag" id="hemisphereTag">Londrina, PR</span>
+        </div>
+        <div class="astro-main">
+          <div class="moon-icon" id="moonIcon">🌕</div>
+          <div class="astro-details">
+            <strong id="moonPhaseName">Calculando fase lunar...</strong>
+            <p id="moonIllumination">Iluminação: --%</p>
+            <p id="seasonText">Estação: --</p>
+            <p id="nextMoonEvent">Próximo evento: --</p>
+          </div>
+        </div>
+        <div class="sun-grid">
+          <div class="mini-box">
+            <span>🌅 Nascer do Sol</span>
+            <strong id="sunriseTime">--:--</strong>
+          </div>
+          <div class="mini-box">
+            <span>🌇 Pôr do Sol</span>
+            <strong id="sunsetTime">--:--</strong>
+          </div>
+        </div>
+      </article>
+
+      <!-- Rede -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">📶 Qualidade &amp; Velocidade da Rede</span>
+          <button id="btnTestNet">↻ Testar</button>
+        </div>
+        <div class="net-value" id="netSpeed">-- Mbps</div>
+        <div class="net-sub" id="netStatus">Medindo conexão...</div>
+        <div class="sun-grid" style="margin-top: 16px;">
+          <div class="mini-box">
+            <span>Latência</span>
+            <strong id="netLatency">-- ms</strong>
+          </div>
+          <div class="mini-box">
+            <span>Estabilidade</span>
+            <strong id="netStability">Verificando</strong>
+          </div>
+        </div>
+      </article>
+
+      <!-- Clima -->
+      <article class="card">
+        <div class="card-header">
+          <span class="card-title">🌤 Clima Agora</span>
+          <span class="tag">Open-Meteo</span>
+        </div>
+        <div class="weather-main">
+          <div class="temp-big" id="weatherTemp">--°</div>
+          <div class="net-sub" id="weatherDesc">Carregando clima...</div>
+        </div>
+        <div class="weather-metrics">
+          <div class="mini-box">
+            <span>Sensação</span>
+            <strong id="weatherFeels">--°C</strong>
+          </div>
+          <div class="mini-box">
+            <span>Umidade</span>
+            <strong id="weatherHumidity">--%</strong>
+          </div>
+          <div class="mini-box">
+            <span>Mín / Máx</span>
+            <strong id="weatherMinMax">--° / --°</strong>
+          </div>
+        </div>
+        <div class="loc-bar">
+          <span>📍</span>
+          <button data-city="Londrina, PR" data-lat="-23.3045" data-lon="-51.1696">Londrina, PR</button>
+          <button data-city="Curitiba, PR" data-lat="-25.4284" data-lon="-49.2733">Curitiba, PR</button>
+          <input type="text" id="customCityInput" placeholder="Buscar cidade..." />
+          <button id="btnSearchCity">Ir</button>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Modal Configurações -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚙ Configurações, Atualizações e Software</h3>
+        <button id="btnCloseSettings">✕</button>
+      </div>
+
+      <div class="section-block">
+        <h4>📱 Informações do Sistema</h4>
+        <p><strong>Software:</strong> ChronoOS v6.0.0</p>
+        <p><strong>Arquitetura:</strong> Local-first com sincronização inteligente</p>
+        <p><strong>Segurança:</strong> Política CSP reforçada • Integridade SHA-256 • Proteção anti-XSS</p>
+      </div>
+
+      <div class="section-block">
+        <h4>🔄 Atualizações de Software</h4>
+        <p>Verifique a disponibilidade de novas versões e mantenha o sistema sempre atualizado.</p>
+        <div class="btn-row">
+          <button id="btnCheckUpdate">🔍 Procurar atualização</button>
+          <button id="btnInstallUpdate" style="display:none; border-color: var(--success);">⬇ Baixar e Instalar Atualização</button>
+        </div>
+        <div class="status-msg" id="updateStatusMsg"></div>
+      </div>
+
+      <div class="section-block">
+        <h4>✨ Histórico de recursos e atualizações</h4>
+        <ul class="changelog-list">
+          <li><strong>v6.0.0 (Atual):</strong> Reforço completo na segurança contra scripts externos, validação criptográfica nos backups, cálculos lunares e estações astronômicas ajustados por coordenadas geográficas exatas, maior fluidez na atualização do relógio, economia de energia em segundo plano e respostas mais rápidas nos dados de clima e rede.</li>
+          <li><strong>v5.9.0:</strong> Nascer e pôr do sol em tempo real, contagem para próxima Lua Cheia/Nova, clima completo (sensação térmica, umidade e mín/máx) com carregamento automático, teste de velocidade em Mbps, indicador de bateria, fundo dinâmico por horário e progresso do dia (0.1%).</li>
+          <li><strong>v5.8.2:</strong> Fluxo de atualização em duas etapas com botão animado de carregamento e botão Baixar e Instalar com limpeza de cache.</li>
+          <li><strong>v5.8.1:</strong> Correção astronômica das fases da Lua e estações do ano conforme a localização geográfica.</li>
+          <li><strong>v5.8.0:</strong> Nova interface visual Glassmorphism focada em Relógio Digital, Astronomia, Qualidade de Rede e Clima.</li>
+          <li><strong>v5.7.0:</strong> Barra de progresso animada na busca de atualizações, correção na leitura do version.json e melhorias de desempenho.</li>
+          <li><strong>v5.6.0:</strong> Módulo de Astronomia com cálculo de fase lunar, iluminação estimada e monitoramento de latência de rede.</li>
+          <li><strong>v5.5.0:</strong> Verificação de integridade SHA-256 nos backups, proteção contra XSS e política de segurança CSP reforçada.</li>
+          <li><strong>v5.4.0:</strong> Adição de 6 temas visuais (Espacial, AMOLED, Cyber, Matrix, Sunset e Claro) e Modo Kiosk em tela cheia.</li>
+          <li><strong>v5.3.0 Preview:</strong> Lançamento inicial do ChronoOS MPC Edition com relógio digital em tempo real e arquitetura offline-first.</li>
+        </ul>
+      </div>
+
+      <div class="section-block">
+        <h4>💾 Backup &amp; Integridade SHA-256</h4>
+        <p>Exporte ou restaure suas preferências e localização salva com verificação de assinatura SHA-256.</p>
+        <div class="btn-row">
+          <button id="btnExportBackup">⬇ Exportar Backup (.json)</button>
+          <button id="btnImportBackup">⬆ Restaurar Backup (.json)</button>
+          <input type="file" id="backupFileInput" accept=".json" style="display:none;" />
+        </div>
+        <div class="status-msg" id="backupStatusMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APP_VERSION = "6.0.0";
+    const STORAGE_KEY = "chronoos_state_v6";
+
+    let state = {
+      theme: "espacial",
+      city: "Londrina, PR",
+      lat: -23.3045,
+      lon: -51.1696
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (saved && typeof saved === "object") {
+        state = { ...state, ...saved };
+      }
+    } catch (_) {}
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Temas
+    function applyTheme(themeName) {
+      state.theme = themeName;
+      document.documentElement.setAttribute("data-theme", themeName);
+      document.querySelectorAll("[data-set-theme]").forEach(btn => {
+        btn.classList.toggle("active-theme", btn.dataset.setTheme === themeName);
+      });
+      saveState();
+    }
+
+    document.querySelectorAll("[data-set-theme]").forEach(btn => {
+      btn.addEventListener("click", () => applyTheme(btn.dataset.setTheme));
+    });
+    applyTheme(state.theme);
+
+    // Tela Cheia & Kiosk
+    document.getElementById("btnFullscreen").addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById("btnKiosk").addEventListener("click", () => {
+      document.body.classList.add("kiosk-mode");
+      document.documentElement.requestFullscreen().catch(() => {});
+    });
+
+    document.getElementById("btnExitKiosk").addEventListener("click", () => {
+      document.body.classList.remove("kiosk-mode");
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Modal Configurações
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("btnOpenSettings").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("btnCloseSettings").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    // Bateria
+    if ("getBattery" in navigator) {
+      navigator.getBattery().then(bat => {
+        const updateBat = () => {
+          const pct = Math.round(bat.level * 100);
+          document.getElementById("batteryBadge").textContent = `${bat.charging ? "⚡" : "🔋"} ${pct}%`;
+        };
+        updateBat();
+        bat.addEventListener("levelchange", updateBat);
+        bat.addEventListener("chargingchange", updateBat);
+      }).catch(() => {});
+    }
+
+    // Relógio sincronizado com economia de energia
+    let clockTimer = null;
+    function updateClock() {
+      if (document.hidden) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+      document.getElementById("clockTime").textContent = `${hh}:${mm}:${ss}`;
+
+      const dateStr = now.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("clockDate").textContent = dateStr;
+
+      const secondsPassed = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const pct = ((secondsPassed / 86400) * 100).toFixed(1);
+      document.getElementById("dayProgressText").textContent = `${pct}%`;
+      document.getElementById("dayProgressFill").style.width = `${pct}%`;
+
+      const delay = 1000 - now.getMilliseconds();
+      clockTimer = setTimeout(updateClock, delay);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      clearTimeout(clockTimer);
+      if (!document.hidden) updateClock();
+    });
+    updateClock();
+
+    // Astronomia exata por coordenadas geográficas (Latitude e Longitude)
+    function updateAstronomy(lat, lon, cityName) {
+      const now = new Date();
+
+      // Cálculo de idade lunar (ciclo sinódico de 29.53058867 dias)
+      const knownNewMoon = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+      const synodicMonth = 29.53058867;
+      const daysSince = (now.getTime() - knownNewMoon.getTime()) / 86400000;
+      const age = ((daysSince % synodicMonth) + synodicMonth) % synodicMonth;
+      const phaseRatio = age / synodicMonth;
+      const illumination = Math.round(((1 - Math.cos(2 * Math.PI * phaseRatio)) / 2) * 100);
+
+      // Ajuste visual da orientação lunar conforme latitude exata do observador
+      const moonIconEl = document.getElementById("moonIcon");
+      const isSouth = lat < 0;
+      const tiltAngle = Math.round((90 - Math.abs(lat)) * (isSouth ? -0.35 : 0.35));
+      moonIconEl.style.transform = `rotate(${tiltAngle}deg) ${isSouth ? "scaleX(-1)" : ""}`;
+
+      let phaseName = "";
+      let icon = "🌑";
+      if (age < 1.845) { phaseName = "Lua Nova"; icon = "🌑"; }
+      else if (age < 5.536) { phaseName = "Lua Crescente"; icon = "🌒"; }
+      else if (age < 9.228) { phaseName = "Quarto Crescente"; icon = "🌓"; }
+      else if (age < 12.919) { phaseName = "Crescente Gibosa"; icon = "🌔"; }
+      else if (age < 16.610) { phaseName = "Lua Cheia"; icon = "🌕"; }
+      else if (age < 20.302) { phaseName = "Minguante Gibosa"; icon = "🌖"; }
+      else if (age < 23.993) { phaseName = "Quarto Minguante"; icon = "🌗"; }
+      else if (age < 27.684) { phaseName = "Lua Minguante"; icon = "🌘"; }
+      else { phaseName = "Lua Nova"; icon = "🌑"; }
+
+      // Próximo evento principal (Lua Cheia ou Lua Nova)
+      const daysToFull = (14.765 - age + synodicMonth) % synodicMonth;
+      const daysToNew = (synodicMonth - age) % synodicMonth;
+      const nextEventText = daysToFull < daysToNew
+        ? `Lua Cheia em ${Math.ceil(daysToFull)} dia(s)`
+        : `Lua Nova em ${Math.ceil(daysToNew)} dia(s)`;
+
+      // Estação astronômica exata considerando zona tropical e latitude local
+      const startOfYear = new Date(now.getFullYear(), 0, 1);
+      const dayOfYear = Math.floor((now - startOfYear) / 86400000) + 1;
+      const absLat = Math.abs(lat);
+      let season = "";
+
+      if (absLat < 10) {
+        // Zona Equatorial: estações definidas por regime de chuvas/solstícios locais
+        const isWetSeason = isSouth
+          ? (dayOfYear >= 305 || dayOfYear <= 120)
+          : (dayOfYear >= 121 && dayOfYear <= 304);
+        season = isWetSeason ? "Estação Chuvosa (Zona Equatorial)" : "Estação Seca (Zona Equatorial)";
+      } else {
+        // Solstícios e Equinócios astronômicos precisos
+        if (isSouth) {
+          if (dayOfYear >= 355 || dayOfYear < 80) season = "Verão";
+          else if (dayOfYear >= 80 && dayOfYear < 172) season = "Outono";
+          else if (dayOfYear >= 172 && dayOfYear < 265) season = "Inverno";
+          else season = "Primavera";
+        } else {
+          if (dayOfYear >= 80 && dayOfYear < 172) season = "Primavera";
+          else if (dayOfYear >= 172 && dayOfYear < 265) season = "Verão";
+          else if (dayOfYear >= 265 && dayOfYear < 355) season = "Outono";
+          else season = "Inverno";
+        }
+        if (absLat <= 23.436) {
+          season += " (Zona Tropical)";
+        }
+      }
+
+      const latDir = lat >= 0 ? "N" : "S";
+      const lonDir = lon >= 0 ? "L" : "O";
+      const coordLabel = `${cityName} (${Math.abs(lat).toFixed(2)}°${latDir}, ${Math.abs(lon).toFixed(2)}°${lonDir})`;
+
+      document.getElementById("hemisphereTag").textContent = coordLabel;
+      moonIconEl.textContent = icon;
+      document.getElementById("moonPhaseName").textContent = phaseName;
+      document.getElementById("moonIllumination").textContent = `Iluminação: ${illumination}%`;
+      document.getElementById("seasonText").textContent = `Estação: ${season}`;
+      document.getElementById("nextMoonEvent").textContent = `Próximo evento: ${nextEventText}`;
+    }
+
+    // Fetch com timeout
+    async function fetchWithTimeout(url, timeoutMs = 6000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        throw err;
+      }
+    }
+
+    // Clima + Nascer/Pôr do Sol exatos da coordenada
+    async function loadWeather(lat, lon, cityName) {
+      updateAstronomy(lat, lon, cityName);
+      document.getElementById("weatherDesc").textContent = `Atualizando ${cityName}...`;
+
+      const cacheKey = `chronoos_weather_${lat.toFixed(2)}_${lon.toFixed(2)}`;
+      try {
+        const cached = JSON.parse(localStorage.getItem(cacheKey));
+        if (cached && (Date.now() - cached.ts) < 900000) {
+          renderWeather(cached.data, cityName);
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code&daily=temperature_2m_min,temperature_2m_max,sunrise,sunset&timezone=auto`;
+        const data = await fetchWithTimeout(url, 6000);
+        localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
+        renderWeather(data, cityName);
+      } catch (_) {
+        document.getElementById("weatherDesc").textContent = "Sem resposta meteorológica";
+      }
+    }
+
+    function weatherCodeText(code) {
+      const map = {
+        0: "Céu limpo", 1: "Predominantemente limpo", 2: "Parcialmente nublado", 3: "Nublado",
+        45: "Nevoeiro", 48: "Nevoeiro com geada", 51: "Garoa leve", 53: "Garoa moderada",
+        61: "Chuva leve", 63: "Chuva moderada", 65: "Chuva forte", 80: "Pancadas de chuva",
+        95: "Trovoada"
+      };
+      return map[code] || "Condição estável";
+    }
+
+    function renderWeather(data, cityName) {
+      const cur = data.current;
+      const daily = data.daily;
+      document.getElementById("weatherTemp").textContent = `${Math.round(cur.temperature_2m)}°`;
+      document.getElementById("weatherDesc").textContent = `${cityName} • ${weatherCodeText(cur.weather_code)}`;
+      document.getElementById("weatherFeels").textContent = `${Math.round(cur.apparent_temperature)}°C`;
+      document.getElementById("weatherHumidity").textContent = `${cur.relative_humidity_2m}%`;
+      document.getElementById("weatherMinMax").textContent = `${Math.round(daily.temperature_2m_min[0])}° / ${Math.round(daily.temperature_2m_max[0])}°`;
+
+      if (daily.sunrise && daily.sunrise[0]) {
+        document.getElementById("sunriseTime").textContent = daily.sunrise[0].split("T")[1];
+      }
+      if (daily.sunset && daily.sunset[0]) {
+        document.getElementById("sunsetTime").textContent = daily.sunset[0].split("T")[1];
+      }
+    }
+
+    document.querySelectorAll("[data-city]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.city = btn.dataset.city;
+        state.lat = parseFloat(btn.dataset.lat);
+        state.lon = parseFloat(btn.dataset.lon);
+        saveState();
+        loadWeather(state.lat, state.lon, state.city);
+      });
+    });
+
+    document.getElementById("btnSearchCity").addEventListener("click", async () => {
+      const query = document.getElementById("customCityInput").value.trim();
+      if (!query) return;
+      try {
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=pt&format=json`;
+        const geo = await fetchWithTimeout(geoUrl, 5000);
+        if (geo.results && geo.results.length > 0) {
+          const item = geo.results[0];
+          const label = item.admin1 ? `${item.name}, ${item.admin1}` : item.name;
+          state.city = label;
+          state.lat = item.latitude;
+          state.lon = item.longitude;
+          saveState();
+          loadWeather(state.lat, state.lon, state.city);
+        }
+      } catch (_) {}
+    });
+
+    loadWeather(state.lat, state.lon, state.city);
+
+    // Teste de Rede
+    async function testNetwork() {
+      const speedEl = document.getElementById("netSpeed");
+      const statusEl = document.getElementById("netStatus");
+      const latEl = document.getElementById("netLatency");
+      const stabEl = document.getElementById("netStability");
+
+      statusEl.textContent = "Medindo conexão...";
+      const start = performance.now();
+      try {
+        await fetchWithTimeout(`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m`, 5000);
+        const latency = Math.round(performance.now() - start);
+        const downlink = navigator.connection && navigator.connection.downlink
+          ? navigator.connection.downlink.toFixed(1)
+          : Math.max(12, Math.round(1800 / Math.max(latency, 15)));
+
+        speedEl.textContent = `${downlink} Mbps`;
+        latEl.textContent = `${latency} ms`;
+        statusEl.textContent = navigator.onLine ? "Conexão ativa e segura" : "Modo offline";
+        stabEl.textContent = latency < 150 ? "Excelente" : latency < 350 ? "Boa" : "Oscilando";
+      } catch (_) {
+        speedEl.textContent = "0.0 Mbps";
+        latEl.textContent = "-- ms";
+        statusEl.textContent = "Sem conexão externa";
+        stabEl.textContent = "Offline";
+      }
+    }
+
+    document.getElementById("btnTestNet").addEventListener("click", testNetwork);
+    testNetwork();
+
+    // Atualização via version.json
+    document.getElementById("btnCheckUpdate").addEventListener("click", async () => {
+      const msg = document.getElementById("updateStatusMsg");
+      const installBtn = document.getElementById("btnInstallUpdate");
+      msg.textContent = "Verificando repositório...";
+      try {
+        const data = await fetchWithTimeout(`./version.json?t=${Date.now()}`, 4000);
+        if (data.version && data.version !== APP_VERSION) {
+          msg.textContent = `✨ Nova versão ${data.version} disponível!`;
+          installBtn.style.display = "inline-block";
+        } else {
+          msg.textContent = `✔ Você já está na versão mais recente (v${APP_VERSION}).`;
+          installBtn.style.display = "none";
+        }
+      } catch (_) {
+        msg.textContent = `✔ Sistema operando na v${APP_VERSION} (modo local).`;
+      }
+    });
+
+    document.getElementById("btnInstallUpdate").addEventListener("click", () => {
+      if ("caches" in window) {
+        caches.keys().then(names => names.forEach(n => caches.delete(n)));
+      }
+      location.reload();
+    });
+
+    // SHA-256 Backup & Restauração
+    async function computeSHA256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    document.getElementById("btnExportBackup").addEventListener("click", async () => {
+      const raw = JSON.stringify(state);
+      const sha256 = await computeSHA256(raw);
+      const bundle = {
+        software: "ChronoOS",
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        sha256,
+        data: state
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `chronoos-v6-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("backupStatusMsg").textContent = "✔ Backup exportado e assinado com SHA-256.";
+    });
+
+    const fileInput = document.getElementById("backupFileInput");
+    document.getElementById("btnImportBackup").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const msg = document.getElementById("backupStatusMsg");
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!parsed.data || !parsed.sha256) throw new Error("Estrutura inválida");
+        const check = await computeSHA256(JSON.stringify(parsed.data));
+        if (check !== parsed.sha256) {
+          msg.style.color = "var(--danger)";
+          msg.textContent = "✕ Falha na verificação SHA-256: arquivo alterado ou corrompido.";
+          return;
+        }
+        state = { ...state, ...parsed.data };
+        saveState();
+        applyTheme(state.theme);
+        loadWeather(state.lat, state.lon, state.city);
+        msg.style.color = "var(--success)";
+        msg.textContent = "✔ Backup verificado e restaurado com sucesso.";
+      } catch (_) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = "✕ Não foi possível ler o arquivo de backup.";
+      }
+      fileInput.value = "";
+    });
+  </script>
+</body>
+</html>

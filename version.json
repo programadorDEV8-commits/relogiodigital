@@ -2,11 +2,11 @@
   "software": "ChronoOS",
   "version": "6.0.1",
   "releaseDate": "2026-12-15",
-  "channel": "out-of-band",
+  "channel": "stable",
+  "endOfSupportDate": "2026-12-31",
+  "supportNotice": "Aviso: O suporte oficial e as atualizações do ChronoOS serão encerrados no dia 31/12/2026.",
   "changelog": [
-    "Reforço completo na segurança contra scripts externos e validação criptográfica nos backups",
-    "Cálculos lunares, orientação visual da Lua e estações astronômicas ajustados conforme as coordenadas geográficas exatas da cidade selecionada",
-    "Maior fluidez na atualização do relógio e economia de energia em segundo plano",
-    "Respostas mais rápidas e confiáveis nos dados de clima e velocidade de rede"
+    "Aviso oficial: o suporte e as atualizações do ChronoOS serão encerrados no dia 31/12/2026."
   ]
 }
+
